@@ -3,115 +3,89 @@
 <html lang="my">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TikTok Tracker</title>
 <style>
-body {
-  margin: 0;
-  padding: 20px;
-  background: #101018;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-.container {
-  max-width: 500px;
-  margin: auto;
-}
-h1 { text-align: center; color: #ff4b75; }
-.card {
-  background: #222230;
-  padding: 18px;
-  border-radius: 14px;
-  margin-top: 20px;
-}
-input, button {
-  width: 100%;
-  padding: 13px;
-  margin-top: 10px;
-  box-sizing: border-box;
-  border-radius: 8px;
-  border: none;
-  font-size: 16px;
-}
-button {
-  background: #ff315c;
-  color: white;
-  font-weight: bold;
-}
-.result {
-  margin-top: 15px;
-  line-height: 2;
-}
-.small { color: #aaa; font-size: 13px; }
+body{background:#101018;color:white;font-family:Arial;padding:18px}
+.container{max-width:500px;margin:auto}
+h1{text-align:center;color:#ff315c}
+.card{background:#242432;padding:16px;border-radius:12px;margin:15px 0}
+input,button{width:100%;padding:12px;margin:6px 0;box-sizing:border-box;border:0;border-radius:8px;font-size:15px}
+button{background:#ff315c;color:white;font-weight:bold}
+.stats{color:#43e6ae;line-height:2}
 </style>
 </head>
 <body>
 <div class="container">
 <h1>🎵 TIKTOK TRACKER</h1>
-<p style="text-align:center">My TikTok Dashboard</p>
-
 <div class="card">
-<h3>➕ Add TikTok Account</h3>
+<h3>➕ Add Account</h3>
 <input id="username" placeholder="TikTok Username">
 <button onclick="addAccount()">Add Account</button>
 </div>
-
 <div class="card">
 <h3>📊 My Accounts</h3>
-<div id="accounts">No accounts added yet.</div>
+<div id="accounts"></div>
 </div>
-<p class="small">Data is saved on this device.</p>
 </div>
-
 <script>
-let accounts = JSON.parse(localStorage.getItem("ttAccounts") || "[]");
+let accounts=JSON.parse(localStorage.getItem("ttAccounts")||"[]");
 
-function showAccounts() {
-  const box = document.getElementById("accounts");
-  if (!accounts.length) {
-    box.textContent = "No accounts added yet.";
-    return;
-  }
-  box.innerHTML = "";
-  accounts.forEach((account, index) => {
-    const item = document.createElement("div");
-    item.className = "result";
-    const name = document.createElement("strong");
-    name.textContent = "@" + account;
-    const del = document.createElement("button");
-    del.textContent = "Delete";
-    del.onclick = () => {
-      accounts.splice(index, 1);
-      save();
-    };
-    item.append(name, del);
-    box.append(item);
-  });
+function save(){
+ localStorage.setItem("ttAccounts",JSON.stringify(accounts));
+ show();
 }
-
-function save() {
-  localStorage.setItem("ttAccounts", JSON.stringify(accounts));
-  showAccounts();
+function addAccount(){
+ let name=document.getElementById("username").value.trim().replace(/^@/,"");
+ if(!name)return alert("Username ထည့်ပါ");
+ if(accounts.some(a=>a.username===name))return alert("ရှိပြီးသားပါ");
+ accounts.push({username:name,followers:0,likes:0,views:0});
+ document.getElementById("username").value="";
+ save();
 }
-
-function addAccount() {
-  const input = document.getElementById("username");
-  const name = input.value.trim().replace(/^@/, "");
-  if (!name) {
-    alert("Username ထည့်ပါ");
-    return;
-  }
-  if (accounts.includes(name)) {
-    alert("ဒီ Account ရှိပြီးသားပါ");
-    return;
-  }
-  accounts.push(name);
-  input.value = "";
-  save();
+function update(i){
+ accounts[i].followers=Number(document.getElementById("f"+i).value)||0;
+ accounts[i].likes=Number(document.getElementById("l"+i).value)||0;
+ accounts[i].views=Number(document.getElementById("v"+i).value)||0;
+ accounts[i].updated=new Date().toLocaleString();
+ save();
+ alert("စာရင်းသိမ်းပြီးပါပြီ");
 }
-
-showAccounts();
+function show(){
+ let box=document.getElementById("accounts");
+ box.innerHTML="";
+ accounts.forEach((a,i)=>{
+ let card=document.createElement("div");
+ card.className="card";
+ card.innerHTML=`
+ <h3>@${escapeText(a.username)}</h3>
+ <div class="stats">
+ Followers: ${a.followers.toLocaleString()}<br>
+ Likes: ${a.likes.toLocaleString()}<br>
+ Views: ${a.views.toLocaleString()}
+ </div>
+ <input id="f${i}" type="number" min="0" placeholder="Followers" value="${a.followers}">
+ <input id="l${i}" type="number" min="0" placeholder="Likes" value="${a.likes}">
+ <input id="v${i}" type="number" min="0" placeholder="Video Views" value="${a.views}">
+ <button onclick="update(${i})">Save Statistics</button>
+ <small>Last updated: ${a.updated||"Not updated"}</small>
+ <button onclick="removeAccount(${i})">Delete Account</button>`;
+ box.appendChild(card);
+ });
+ if(!accounts.length)box.textContent="No accounts yet.";
+}
+function escapeText(s){
+ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function removeAccount(i){
+ if(confirm("Delete this account?")){
+ accounts.splice(i,1);
+ save();
+ }
+}
+show();
 </script>
 </body>
 </html>
+
 
