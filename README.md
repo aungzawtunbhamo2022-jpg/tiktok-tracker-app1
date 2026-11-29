@@ -28,9 +28,38 @@ input, button {
   border: none;
   border-radius: 9px;
   font-size: 16px;
-}
-button {
-  background: #ff315b;
+
+  }
+  return {
+    username: a.username || "",
+    followers: Number(a.followers) || 0,
+    likes: Number(a.likes) || 0,
+    views: Number(a.views) || 0,
+    updated: a.updated || ""
+  };
+}).filter(a => a.username);
+
+let accounts = JSON.parse(localStorage.getItem("ttAccounts") || "[]");
+
+accounts = accounts.map(a => {
+  if (typeof a === "string") {
+    return {
+      username: a,
+      followers: 0,
+      likes: 0,
+      views: 0,
+      updated: ""
+    };
+  }
+  return {
+    username: a.username || "",
+    followers: Number(a.followers) || 0,
+    likes: Number(a.likes) || 0,
+    views: Number(a.views) || 0,
+    updated: a.updated || ""
+  };
+}).filter(a => a.username);
+background: #ff315b;
   color: white;
   font-weight: bold;
 }
